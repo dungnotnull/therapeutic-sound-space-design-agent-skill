@@ -1,0 +1,63 @@
+# config.yaml — Skill 224: therapeutic-sound-space-design
+# External configuration for the knowledge crawl pipeline and tool settings.
+
+knowledge_config:
+  domain: "Therapeutic Sound-Space Design & Applied Psychoacoustics"
+  keywords:
+    - "music therapy sound space"
+    - "binaural beats therapeutic"
+    - "psychoacoustics relaxation"
+    - "room acoustics therapy design"
+    - "spatial audio wellness"
+    - "HRV music intervention"
+    - "sound frequency healing"
+    - "therapeutic soundscape design"
+    - "Cochrane music therapy"
+    - "Solfeggio frequency research"
+
+  arxiv_categories:
+    - "q-bio.NC"       # Neurons and Cognition
+    - "physics.med-ph"  # Medical Physics
+    - "cs.SD"           # Sound
+    - "cs.HC"           # Human-Computer Interaction
+    - "stat.AP"         # Applications
+
+  arxiv_base: "https://export.arxiv.org/api/query"
+  semantic_scholar_base: "https://api.semanticscholar.org/graph/v1/paper/search"
+
+  rss_feeds:
+    - "https://pubmed.ncbi.nlm.nih.gov/rss/search/1mA7LqMUqgMRXxIlhHW2i2fzMzONB6BdQOsBDObNRAKQ0kFjFE/?limit=15&utm_campaign=pubmed-2&fc=20260322110625"
+    - "https://www.frontiersin.org/journals/psychology/rss"
+    - "https://www.frontiersin.org/journals/neuroscience/rss"
+
+  scoring_weights:
+    recency: 0.4
+    keyword_relevance: 0.4
+    citation_count: 0.2
+
+  max_results_per_source: 15
+  max_new_entries_per_run: 25
+
+  authoritative_sources:
+    - "Journal of Music Therapy — Oxford Academic"
+    - "Nordic Journal of Music Therapy — Taylor & Francis"
+    - "Music & Science — SAGE"
+    - "Frontiers in Psychology"
+    - "Frontiers in Neuroscience"
+    - "Applied Acoustics — Elsevier"
+    - "Building Acoustics — SAGE"
+    - "Cochrane Database of Systematic Reviews"
+    - "PLOS ONE"
+    - "Journal of the Acoustical Society of America"
+
+logging:
+  level: "INFO"
+  log_dir: "logs/"
+  log_format: "[%(asctime)s] [%(levelname)s] %(message)s"
+
+pipeline:
+  request_timeout: 30
+  retry_max: 3
+  retry_base_delay: 2.0
+  rate_limit_delay: 1.0
+  staleness_threshold_days: 730

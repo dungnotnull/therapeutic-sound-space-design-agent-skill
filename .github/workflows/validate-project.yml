@@ -1,0 +1,75 @@
+name: Validate Project
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'skills/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'SECOND-KNOWLEDGE-BRAIN.md'
+      - 'CLAUDE.md'
+      - 'PROJECT-detail.md'
+      - 'PROJECT-DEVELOPMENT-PHASE-TRACKING.md'
+      - 'README.md'
+      - 'config.yaml'
+      - 'pyproject.toml'
+      - '.github/workflows/validate-project.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Project Structure & Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt', 'pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml requests feedparser python-dateutil
+
+      - name: Run 8-File Contract Validator
+        run: python tools/validate_project.py
+
+      - name: Run Structural & Content Validator
+        run: python tools/run_test_scenarios.py
+
+      - name: Run Knowledge Updater Unit Tests
+        run: python tools/test_knowledge_updater.py
+
+      - name: Verify pyproject.toml
+        run: python -c "import tomllib; tomllib.loads(open('pyproject.toml','rb').read()); print('pyproject.toml is valid')"
+
+      - name: Verify config.yaml
+        run: python -c "import yaml; yaml.safe_load(open('config.yaml')); print('config.yaml is valid')"
+
+      - name: Summary
+        run: |
+          echo "## ✅ Validation Results" >> $GITHUB_STEP_SUMMARY
+          echo ""
+          echo "All validators passed. Project is production-ready." >> $GITHUB_STEP_SUMMARY
+          echo ""
+          echo "- ✅ 8-File Contract Validator" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Structural & Content Validator" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Knowledge Updater Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ pyproject.toml Validation" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ config.yaml Validation" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,115 @@
+# Monitoring Configuration for therapeutic-sound-space-design
+
+version: "1.0.0"
+
+# Metrics Configuration
+metrics:
+  enabled: true
+  prometheus:
+    port: 9090
+    path: "/metrics"
+
+  # Key metrics to track
+  track:
+    - "session_success_rate"
+    - "average_execution_time"
+    - "gate_failure_rates"
+    - "knowledge_update_success"
+    - "api_circuit_breaker_state"
+    - "token_usage_per_session"
+    - "error_rates_by_type"
+    - "degradation_level_distribution"
+
+# Health Check Configuration
+health:
+  enabled: true
+  interval_seconds: 60
+  timeout_seconds: 10
+  endpoint: "/health"
+
+  checks:
+    disk_space:
+      enabled: true
+      threshold_percent: 90
+
+    memory:
+      enabled: true
+      threshold_percent: 85
+
+    api_connectivity:
+      enabled: true
+      timeout: 5
+      endpoints:
+        - "https://arxiv.org"
+        - "https://api.semanticscholar.org"
+
+    state_persistence:
+      enabled: true
+      test_write: true
+
+    knowledge_base:
+      enabled: true
+      max_age_hours: 168  # 1 week
+
+# Performance Monitoring
+performance:
+  enabled: true
+  baseline:
+    session_execution_ms: 5000
+    evidence_fetch_ms: 2000
+    analysis_generation_ms: 3000
+
+  alert_thresholds:
+    session_execution_slow_ms: 10000
+    evidence_fetch_slow_ms: 5000
+    analysis_generation_slow_ms: 7000
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  format: "structured"  # structured | text
+
+  outputs:
+    console:
+      enabled: true
+      format: "text"
+
+    file:
+      enabled: true
+      path: "logs/monitoring.log"
+      max_size_mb: 10
+      backup_count: 5
+
+    syslog:
+      enabled: false
+      address: "localhost:514"
+
+# Alert Configuration
+alerts:
+  enabled: true
+
+  rules:
+    - name: "high_error_rate"
+      condition: "error_rate > 0.1"
+      severity: "warning"
+      message: "Error rate exceeds 10%"
+
+    - name: "circuit_breaker_open"
+      condition: "circuit_breaker_state == 'open'"
+      severity: "critical"
+      message: "API circuit breaker is open"
+
+    - name: "session_failure"
+      condition: "session_success_rate < 0.9"
+      severity: "warning"
+      message: "Session success rate below 90%"
+
+    - name: "knowledge_base_stale"
+      condition: "knowledge_base_age_hours > 168"
+      severity: "info"
+      message: "Knowledge base hasn't been updated in over 1 week"
+
+    - name: "disk_space_critical"
+      condition: "disk_usage_percent > 95"
+      severity: "critical"
+      message: "Disk space critically low"

@@ -1,0 +1,191 @@
+# Quality Gates Configuration for therapeutic-sound-space-design
+
+version: "1.0.0"
+
+# Universal Gates (U1-U6)
+universal_gates:
+  enabled: true
+  strict_mode: false  # If true, all gates must pass for output
+
+  gates:
+    U1:
+      name: "evidence_breadth"
+      description: "At least 3 sources cited, with at least 1 academic/authoritative"
+      criteria:
+        min_sources: 3
+        min_authoritative: 1
+        authoritative_tiers: [1, 2]
+      auto_fix:
+        enabled: true
+        action: "fetch_additional_sources"
+        max_retries: 2
+      exit_condition: "sources_count >= 3 OR limitation_flag_added"
+
+    U2:
+      name: "disclosure_present"
+      description: "Safety/risk/limitation disclosure present before recommendation"
+      criteria:
+        position: "before_recommendation"
+        required_elements: ["risks", "limitations"]
+      auto_fix:
+        enabled: true
+        action: "insert_disclosure_template"
+        max_retries: 1
+      exit_condition: "disclosure_section_present OR warning_added"
+
+    U3:
+      name: "evidence_hierarchy"
+      description: "Evidence hierarchy stated per source (Tier 1-4)"
+      criteria:
+        all_sources_labeled: true
+        valid_tiers: [1, 2, 3, 4]
+      auto_fix:
+        enabled: true
+        action: "add_tier_labels"
+        max_retries: 2
+      exit_condition: "all_sources_tier_labeled OR incomplete_notice"
+
+    U4:
+      name: "language_match"
+      description: "Output language matches user preference"
+      criteria:
+        detected_language_match: true
+        field_translations_complete: true
+      auto_fix:
+        enabled: true
+        action: "translate_output"
+        max_retries: 1
+      exit_condition: "language_matches OR translation_disclaimer"
+
+    U5:
+      name: "complete_template"
+      description: "Complete output template (all 14 sections present)"
+      criteria:
+        required_sections: 14
+        section_names:
+          - "executive_summary"
+          - "inputs_scope"
+          - "evidence_base"
+          - "sound_space_design"
+          - "room_acoustics"
+          - "spatial_audio_configuration"
+          - "outcome_measurement"
+          - "safety_limitations"
+          - "evidence_chain"
+          - "recommendation"
+          - "implementation_roadmap"
+          - "bibliography"
+          - "appendix"
+          - "metadata"
+      auto_fix:
+        enabled: true
+        action: "fill_missing_sections"
+        max_retries: 2
+      exit_condition: "all_sections_present OR placeholders_used"
+
+    U6:
+      name: "claims_traceable"
+      description: "All claims traceable to sources or flagged as judgment"
+      criteria:
+        claims_sourced: true
+        unsupported_flagged: true
+      auto_fix:
+        enabled: true
+        action: "flag_unsupported_claims"
+        max_retries: 2
+      exit_condition: "all_claims_sourced OR analyst_judgment_flag"
+
+# Domain Gates (G1-G4)
+domain_gates:
+  enabled: true
+
+  gates:
+    G1:
+      name: "goal_aligned_protocol"
+      description: "Goal-aligned frequency protocol selection"
+      criteria:
+        protocol_matches_goal: true
+        evidence_based_selection: true
+      auto_fix:
+        enabled: true
+        action: "select_evidence_based_protocol"
+        max_retries: 2
+      exit_condition: "protocol_aligned OR limitation_added"
+
+    G2:
+      name: "room_acoustics_designed"
+      description: "Room acoustics designed with RT60 and absorption strategy"
+      criteria:
+        rt60_calculated: true
+        absorption_strategy: true
+        material_recommendations: true
+      auto_fix:
+        enabled: true
+        action: "calculate_acoustics_parameters"
+        max_retries: 2
+      exit_condition: "acoustics_complete OR preliminary_design"
+
+    G3:
+      name: "outcome_measurement"
+      description: "Outcome measurement protocol with safety limits"
+      criteria:
+        measurement_instrument_selected: true
+        safety_limits_defined: true
+        baseline_established: true
+      auto_fix:
+        enabled: true
+        action: "add_measurement_protocol"
+        max_retries: 2
+      exit_condition: "measurement_complete OR self_report_only"
+
+    G4:
+      name: "academic_evidence"
+      description: "Music-therapy/psychoacoustics academic evidence cited"
+      criteria:
+        academic_sources: 1
+        peer_reviewed_preferred: true
+        recent_preferred: true  # Within 10 years
+      auto_fix:
+        enabled: true
+        action: "fetch_academic_sources"
+        max_retries: 2
+      exit_condition: "academic_cited OR general_references"
+
+# Gate Enforcement
+enforcement:
+  sequential: true  # Evaluate gates in order
+  stop_on_critical: true  # Stop on critical gate failure
+  continue_on_warning: true
+
+  retry_policy:
+    max_global_retries: 3  # Total retries across all gates
+    max_per_gate_retries: 2  # Retries per individual gate
+    backoff_strategy: "exponential"
+
+  timeout:
+    per_gate_seconds: 30
+    total_enforcement_seconds: 180
+
+# Gate Reporting
+reporting:
+  include_in_output: true
+  detail_level: "summary"  # summary | detailed | full
+
+  report_sections:
+    - "gates_evaluated"
+    - "gates_passed"
+    - "gates_failed"
+    - "auto_fixes_applied"
+    - "degradation_level"
+
+# Gate Testing
+testing:
+  mock_mode: false  # For testing gate logic
+  force_failures: []  # Force specific gates to fail
+  skip_gates: []  # Skip specific gates
+
+# Performance Optimization
+optimization:
+  cache_gate_results: true
+  parallel_evaluation: false  # Evaluate non-dependent gates in parallel
+  early_exit: true  # Exit early if critical gates fail

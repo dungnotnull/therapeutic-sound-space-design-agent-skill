@@ -1,0 +1,172 @@
+# Error Handling Configuration for therapeutic-sound-space-design
+
+version: "1.0.0"
+
+# Circuit Breaker Configuration
+circuit_breaker:
+  enabled: true
+
+  # Thresholds
+  failure_threshold: 5  # Open circuit after N failures
+  success_threshold: 2  # Close circuit after N successes
+  timeout_seconds: 30  # Wait before attempting recovery
+
+  # Monitored services
+  services:
+    arxiv_api:
+      enabled: true
+      failure_threshold: 5
+      timeout_seconds: 30
+
+    semantic_scholar_api:
+      enabled: true
+      failure_threshold: 5
+      timeout_seconds: 30
+
+    web_fetch:
+      enabled: true
+      failure_threshold: 10
+      timeout_seconds: 60
+
+    knowledge_base:
+      enabled: true
+      failure_threshold: 3
+      timeout_seconds: 10
+
+# Retry Configuration
+retry:
+  max_attempts: 2
+  backoff_strategy: "exponential"  # linear | exponential
+  base_delay_ms: 1000
+  max_delay_ms: 10000
+
+  # Per-error-type retry configuration
+  error_types:
+    network_error:
+      retryable: true
+      max_attempts: 3
+
+    timeout_error:
+      retryable: true
+      max_attempts: 2
+
+    parsing_error:
+      retryable: false
+      max_attempts: 1
+
+    validation_error:
+      retryable: false
+      max_attempts: 1
+
+    api_rate_limit:
+      retryable: true
+      max_attempts: 3
+      base_delay_ms: 5000
+
+# Degradation Configuration
+degradation:
+  enabled: true
+  auto_degrade: true
+
+  levels:
+    0:  # Full functionality
+      name: "full"
+      description: "All systems operational"
+
+    1:  # Minor gaps
+      name: "minor"
+      description: "Minor evidence gaps, limitation notice required"
+      trigger: "evidence_tier_counts.tier1 < 1"
+
+    2:  # Moderate gaps
+      name: "moderate"
+      description: "Moderate evidence gaps, condensed analysis"
+      trigger: "evidence_tier_counts.total < 3"
+
+    3:  # Major gaps
+      name: "major"
+      description: "Major evidence gaps, preliminary findings only"
+      trigger: "evidence_sources_collected == 0"
+
+    4:  # Critical failure
+      name: "critical"
+      description: "Critical system failure, explicit limitation only"
+      trigger: "core_system_failure"
+
+# Error Classification
+error_types:
+  network_source_unavailable:
+    severity: "warning"
+    retryable: true
+    fallback_chain: ["knowledge_base", "limitation_flag"]
+
+  parsing_structure_error:
+    severity: "error"
+    retryable: true
+    fallback_chain: ["schema_validation", "manual_intervention"]
+
+  evidence_insufficient:
+    severity: "warning"
+    retryable: true
+    fallback_chain: ["gap_detection", "crawl_trigger", "degradation"]
+
+  safety_violation:
+    severity: "critical"
+    retryable: false
+    fallback_chain: ["immediate_halt", "safety_protocol", "user_alert"]
+
+  language_mismatch:
+    severity: "info"
+    retryable: true
+    fallback_chain: ["detection", "translation", "re_verification"]
+
+  context_overflow:
+    severity: "warning"
+    retryable: true
+    fallback_chain: ["summarization", "tier_prioritization", "continuation"]
+
+  tool_failure:
+    severity: "error"
+    retryable: true
+    fallback_chain: ["retry", "circuit_breaker", "graceful_exit"]
+
+  gate_failure:
+    severity: "warning"
+    retryable: true
+    fallback_chain: ["auto_fix", "retry", "degradation"]
+
+# Error Recovery Procedures
+recovery:
+  automatic:
+    enabled: true
+    timeout_seconds: 60
+
+  manual_intervention:
+    enabled: true
+    notify: true
+    notification_channels: ["log", "alert"]
+
+  logging:
+    level: "ERROR"
+    include_stack_trace: true
+    include_context: true
+
+# Graceful Exit Configuration
+graceful_exit:
+  enabled: true
+  save_state: true
+  cleanup_resources: true
+  exit_code: 1  # Non-zero for error conditions
+
+  exit_message: |
+    ================================================================================
+    SYSTEM ERROR: {error_type}
+    ================================================================================
+
+    {error_message}
+
+    Context: {context}
+
+    Your session state has been saved. You can resume by re-invoking the skill
+    with your session ID: {session_id}
+    ================================================================================

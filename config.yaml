@@ -1,0 +1,13 @@
+# config.yaml — Root configuration file (for backward compatibility)
+# This file redirects to the modular configuration in config/knowledge.yaml
+# For the actual configuration, see config/knowledge.yaml
+
+# Import from modular configuration
+import: config/knowledge.yaml
+
+# For backward compatibility, the main configuration is maintained in:
+# config/knowledge.yaml — Knowledge pipeline configuration
+# config/monitoring.yaml — Monitoring and observability
+# config/state.yaml — State management parameters
+# config/error_handling.yaml — Error handling and circuit breakers
+# config/quality_gates.yaml — Quality gate configuration

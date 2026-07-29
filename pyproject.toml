@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "therapeutic-sound-space-design"
+version = "1.0.0"
+description = "AI Agent harness for Therapeutic Sound-Space Design & Applied Psychoacoustics — evidence-backed analysis with self-improving knowledge pipeline."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "therapeutic-sound-space-design contributors" }
+]
+keywords = [
+    "sound-therapy",
+    "psychoacoustics",
+    "music-therapy",
+    "room-acoustics",
+    "binaural-beats",
+    "claude-code-skill",
+    "ai-agent",
+    "knowledge-base",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    "feedparser>=6.0.10",
+    "python-dateutil>=2.8.2",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+crawl = [
+    "crawl4ai>=0.3.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.1.0",
+]
+all = [
+    "therapeutic-sound-space-design[crawl,dev]",
+]
+
+[project.scripts]
+knowledge-updater = "tools.knowledge_updater:main"
+validate-project = "tools.validate_project:main"
+state-manager = "tools.state_manager:main"
+error-handler = "tools.error_handler:main"
+monitoring = "tools.monitoring:main"
+config-manager = "tools.config_manager:main"
+integration-tests = "tools.integration_tests:main"
+performance-tests = "tools.performance_tests:main"
+
+[project.urls]
+Homepage = "https://github.com/contributors/therapeutic-sound-space-design"
+Repository = "https://github.com/contributors/therapeutic-sound-space-design"
+Issues = "https://github.com/contributors/therapeutic-sound-space-design/issues"
+Changelog = "https://github.com/contributors/therapeutic-sound-space-design/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["tools*", "skills*", "tests*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tools", "tests"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "-v --tb=short"

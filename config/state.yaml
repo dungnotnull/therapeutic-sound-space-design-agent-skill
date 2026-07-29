@@ -1,0 +1,84 @@
+# State Management Configuration for therapeutic-sound-space-design
+
+version: "1.0.0"
+
+# Session State Configuration
+session:
+  persistence:
+    enabled: true
+    directory: "./state"
+    format: "yaml"  # yaml | json
+
+  lifecycle:
+    ttl_seconds: 86400  # 24 hours
+    cleanup_interval_hours: 6
+    max_sessions: 1000
+
+  recovery:
+    enabled: true
+    auto_recover: true
+    max_recovery_age_hours: 48
+
+# Context Budget Management
+context:
+  budget_tokens: 100000
+  warning_threshold_percent: 80
+  emergency_action: "summarize"  # summarize | degrade | abort
+
+  summarization:
+    trigger_threshold_percent: 75
+    target_reduction_percent: 40
+    preserve_tiers: [1, 2]  # Always preserve Tier 1 and 2 sources
+
+  degradation:
+    trigger_threshold_percent: 90
+    drop_tier: 4  # Drop Tier 4 sources first
+
+  abort:
+    trigger_threshold_percent: 98
+    message: "Context budget exhausted. Please start a new session."
+
+# State Schema Validation
+validation:
+  enabled: true
+  strict_mode: false  # If true, invalid state causes failure
+
+  required_fields:
+    session: ["id", "lang", "start_time"]
+    requirements: ["goal"]
+    advisory: ["verdict"]
+
+  type_checks:
+    enabled: true
+    coerce_types: true  # Attempt to coerce to expected types
+
+# State Serialization
+serialization:
+  format: "yaml"  # yaml | json
+  compression: false  # gzip compression
+  encryption: false  # Encrypt sensitive fields
+
+  sensitive_fields:
+    - "user_identifiers"
+    - "personal_health_information"
+
+# State Sync Configuration
+sync:
+  enabled: false  # Enable for distributed deployments
+  backend: "redis"  # redis | database | file
+  interval_seconds: 1
+
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    ttl: 86400
+
+# Monitoring for State
+monitoring:
+  track_metrics:
+    - "state_size_bytes"
+    - "session_duration"
+    - "steps_completed"
+    - "errors_encountered"
+    - "recovery_count"
